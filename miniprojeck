@@ -1,0 +1,110 @@
+parking_lot = []
+next_id = 1
+
+while True:
+    print("\n===== QUẢN LÝ BÃI XE =====")
+    print("1. Check-in")
+    print("2. Danh sách xe")
+    print("3. Tìm xe")
+    print("4. Check-out")
+    print("5. Thoát")
+
+    choice = input("Chọn (1-5): ").strip()
+
+    match choice:
+        case "1":
+            plate = input("Nhập biển số: ").strip()
+
+            while any(v["plate"] == plate for v in parking_lot):
+                print("[Lỗi] ERR-01: Xe với biển số này đã tồn tại trong bãi!")
+                plate = input("Nhập lại biển số: ").strip()
+
+            vehicle_type = input("Nhập loại xe (1: Xe máy, 2: Ô tô): ")
+
+            while vehicle_type not in ("1", "2"):
+                print("[Lỗi] ERR-02: Loại xe không hợp lệ!")
+                vehicle_type = input("Nhập lại loại xe: ")
+
+            entry_time = input("Nhập giờ vào (0-24): ")
+
+            while not entry_time.isdigit() or not 0 <= int(entry_time) <= 24:
+                entry_time = input("Nhập lại giờ vào (0-24): ")
+
+            parking_lot.append({
+                "id": next_id,
+                "plate": plate,
+                "type": int(vehicle_type),
+                "entry_time": int(entry_time),
+                "status": "parked"
+            })
+
+            print(f"[Thành công] Xe {plate} đã được đăng ký vào bãi.")
+            next_id += 1
+
+        case "2":
+            if not parking_lot:
+                print("[Trạng thái] Bãi xe đang trống.")
+                continue
+
+            print(f"\n{'ID':<5}{'Biển số':<15}{'Loại xe':<10}{'Giờ vào'}")
+
+            for v in parking_lot:
+                print(
+                    f"{v['id']:<5}"
+                    f"{v['plate']:<15}"
+                    f"{'Xe máy' if v['type']==1 else 'Ô tô':<10}"
+                    f"{v['entry_time']}"
+                )
+
+        case "3":
+            plate = input("Nhập biển số cần tìm: ").strip()
+
+            vehicle = next(
+                (v for v in parking_lot if v["plate"] == plate),
+                None
+            )
+
+            if vehicle:
+                print(vehicle)
+            else:
+                print(f"[Lỗi] ERR-04: Không tìm thấy biển số {plate} trong hệ thống!")
+
+        case "4":
+            plate = input("Nhập biển số xe ra: ").strip()
+
+            vehicle = next(
+                (v for v in parking_lot if v["plate"] == plate),
+                None
+            )
+
+            if not vehicle:
+                print(f"[Lỗi] ERR-04: Không tìm thấy biển số {plate} trong hệ thống!")
+                continue
+
+            exit_time = input("Nhập giờ ra (0-24): ")
+
+            while (
+                not exit_time.isdigit()
+                or int(exit_time) < vehicle["entry_time"]
+            ):
+                print("[Lỗi] ERR-03: Giờ ra phải sau hoặc bằng giờ vào!")
+                exit_time = input("Nhập lại giờ ra: ")
+
+            exit_time = int(exit_time)
+
+            fee = (
+                exit_time - vehicle["entry_time"]
+            ) * (5000 if vehicle["type"] == 1 else 15000)
+
+            print(f"Tổng phí: {fee} VND")
+
+            parking_lot.remove(vehicle)
+
+            print(f"[Thành công] Xe {plate} đã rời bãi.")
+
+        case "5":
+            print("Thoát chương trình...")
+            break
+
+        case _:
+            print("[Lỗi] ERR-05: Lựa chọn không hợp lệ. Vui lòng nhập từ 1-5!")
